@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Public read access for events
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                   request.auth.token.admin == true;
+    }
+    
+    // Public read access for sermons
+    match /sermons/{sermonId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+                   request.auth.token.admin == true;
+    }
+    
+    // RSVPs - authenticated users can create, read, and delete their own
+    match /rsvps/{rsvpId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+      allow delete: if request.auth != null && 
+                    request.auth.uid == resource.data.userId;
+    }
+    
+    // Contact form submissions - admin only
+    match /contact_submissions/{submissionId} {
+      allow read, write: if request.auth != null && 
+                         request.auth.token.admin == true;
+    }
+    
+    // User roles - admin only
+    match /user_roles/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && 
+                   request.auth.token.admin == true;
+    }
+    
+    // Admin-only collections
+    match /admin/{document=**} {
+      allow read, write: if request.auth != null && 
+                         request.auth.token.admin == true;
+    }
+    
+    // Default rule - authenticated users only for everything else
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

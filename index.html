@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faith Generals | Bold Faith, Spiritual Authority</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/cross.svg">
+    
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-text">FAITH GENERALS</span>
+                <span class="logo-subtitle">CHURCH</span>
+            </a>
+            
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="sermons.html" class="nav-link">Sermons</a>
+                <a href="events.html" class="nav-link">Events</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <a href="admin/login.html" class="nav-link admin-link">Admin</a>
+            </div>
+            
+            <div class="nav-cta">
+                <a href="#" class="btn btn-primary watch-live">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8z"/>
+                    </svg>
+                    Watch Live
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">BOLD FAITH.<br>SPIRITUAL AUTHORITY.<br>MODERN WORSHIP.</h1>
+                <p class="hero-subtitle">Where faith meets purpose, and lives are transformed through the power of God's Word.</p>
+                <div class="hero-buttons">
+                    <a href="#" class="btn btn-primary btn-large">Join Us This Sunday</a>
+                    <a href="sermons.html" class="btn btn-secondary btn-large">Watch Sermons</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <span class="stat-number">9:00</span>
+                    <span class="stat-label">AM & 11:00 AM</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">500+</span>
+                    <span class="stat-label">Members</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">24/7</span>
+                    <span class="stat-label">Prayer Line</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Sermon -->
+    <section class="featured-sermon">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Featured Message</h2>
+                <p class="section-subtitle">Weekly inspiration for your spiritual journey</p>
+            </div>
+            <div class="sermon-card">
+                <div class="sermon-video">
+                    <div class="video-placeholder">
+                        <svg class="play-icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M8 5v14l11-7z"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="sermon-content">
+                    <span class="sermon-date">This Week's Sermon</span>
+                    <h3 class="sermon-title">Walking in Spiritual Authority</h3>
+                    <p class="sermon-excerpt">Discover how to exercise the authority given to you by Christ in your daily life and overcome spiritual battles through faith.</p>
+                    <div class="sermon-meta">
+                        <div class="meta-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M12 12c-1.1 0-2-.9-2-2s.9-2 2-2s2 .9 2 2s-.9 2-2 2zm6-1.8C18 6.57 15.35 4 12 4s-6 2.57-6 6.2c0 2.34 1.95 5.44 6 9.14c4.05-3.7 6-6.8 6-9.14zM12 2c4.2 0 8 3.22 8 8.2c0 3.32-2.67 7.25-8 11.8c-5.33-4.55-8-8.48-8-11.8C4 5.22 7.8 2 12 2z"/>
+                            </svg>
+                            <span>Main Sanctuary</span>
+                        </div>
+                        <div class="meta-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8s8 3.58 8 8s-3.58 8-8 8zm.5-13H11v6l5.25 3.15l.75-1.23l-4.5-2.67z"/>
+                            </svg>
+                            <span>45 min</span>
+                        </div>
+                    </div>
+                    <a href="sermons.html" class="btn btn-primary">Watch Full Sermon</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Events -->
+    <section class="upcoming-events">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Upcoming Events</h2>
+                <p class="section-subtitle">Join us for these transformative gatherings</p>
+            </div>
+            <div class="events-grid" id="events-container">
+                <!-- Events loaded from Firebase -->
+            </div>
+            <div class="section-footer">
+                <a href="events.html" class="btn btn-secondary">View All Events</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Grow in Your Faith?</h2>
+                <p class="cta-text">Join our community and experience spiritual growth, fellowship, and purpose.</p>
+                <div class="cta-buttons">
+                    <a href="contact.html" class="btn btn-primary btn-large">Get Connected</a>
+                    <a href="#" class="btn btn-secondary btn-large">Give Online</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="logo footer-logo">
+                        <span class="logo-text">FAITH GENERALS</span>
+                        <span class="logo-subtitle">CHURCH</span>
+                    </a>
+                    <p class="footer-description">A community of faith where lives are transformed through the power of God's Word and the Holy Spirit.</p>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="sermons.html">Sermons</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Service Times</h3>
+                    <ul class="service-times">
+                        <li>
+                            <span class="service-day">Sunday Worship</span>
+                            <span class="service-time">9:00 AM & 11:00 AM</span>
+                        </li>
+                        <li>
+                            <span class="service-day">Wednesday Bible Study</span>
+                            <span class="service-time">7:00 PM</span>
+                        </li>
+                        <li>
+                            <span class="service-day">Friday Prayer</span>
+                            <span class="service-time">6:30 PM</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Contact Info</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                            <span>123 Faith Street, City, State 12345</span>
+                        </div>
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24c1.12.37 2.33.57 3.57.57c.55 0 1 .45 1 1V20c0 .55-.45 1-1 1c-9.39 0-17-7.61-17-17c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1c0 1.25.2 2.45.57 3.57c.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                            <span>(555) 123-4567</span>
+                        </div>
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                            </svg>
+                            <span>info@faithgenerals.org</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; <span id="current-year"></span> Faith Generals Church. All rights reserved.</p>
+                <div class="footer-social">
+                    <a href="#" aria-label="Facebook">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+                        </svg>
+                    </a>
+                    <a href="#" aria-label="YouTube">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19.67 8.12c-.44-.18-2.76-.26-5.67-.26c-2.9 0-5.23.08-5.67.26c-1.21.5-1.33 1.88-1.33 3.88s.12 3.38 1.33 3.88c.44.18 2.76.26 5.67.26c2.9 0 5.23-.08 5.67-.26c1.21-.5 1.33-1.88 1.33-3.88s-.12-3.38-1.33-3.88zm-8.5 6.05V9.83l3.58 2.17l-3.58 2.17z"/>
+                        </svg>
+                    </a>
+                    <a href="#" aria-label="Instagram">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/firebase.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/main.js"></script>
+    
+    <script>
+        // Initialize Firebase on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Firebase initialization is handled in firebase.js
+            console.log('Firebase integration ready');
+        });
+    </script>
+</body>
+</html>

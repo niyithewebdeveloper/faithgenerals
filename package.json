@@ -1,0 +1,16 @@
+{
+  "name": "faith-generals-church",
+  "version": "1.0.0",
+  "description": "Faith Generals Church Website",
+  "scripts": {
+    "dev": "echo 'Open index.html in browser'",
+    "start": "echo 'Static site - no server needed'",
+    "build": "echo 'Static site - no build required'"
+  },
+  "keywords": ["church", "website", "faith", "firebase"],
+  "author": "Faith Generals Church",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events | Faith Generals Church</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js"></script>
+    
+    <style>
+        .page-header {
+            padding-top: 140px;
+            padding-bottom: var(--spacing-lg);
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-dark-gray) 100%);
+            color: var(--color-white);
+            text-align: center;
+        }
+        
+        .page-title {
+            font-size: 3rem;
+            color: var(--color-white);
+            margin-bottom: 1rem;
+        }
+        
+        .page-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .events-section {
+            padding: var(--spacing-xl) 0;
+        }
+        
+        .calendar-view {
+            background-color: var(--color-white);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 2rem;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .calendar-nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--radius-md);
+            transition: background-color 0.3s ease;
+        }
+        
+        .calendar-nav-btn:hover {
+            background-color: var(--color-light);
+        }
+        
+        .calendar-nav-btn svg {
+            width: 24px;
+            height: 24px;
+            color: var(--color-secondary);
+        }
+        
+        .current-month {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-secondary);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background-color: var(--color-light);
+            border: 1px solid var(--color-light);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        
+        .calendar-day-header {
+            background-color: var(--color-secondary);
+            color: var(--color-white);
+            padding: 1rem;
+            text-align: center;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            letter-spacing: 1px;
+        }
+        
+        .calendar-day {
+            background-color: var(--color-white);
+            padding: 1rem;
+            min-height: 100px;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+        
+        .calendar-day:hover {
+            background-color: var(--color-light);
+        }
+        
+        .day-number {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .day-event {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+        
+        .day-event:hover {
+            opacity: 0.9;
+        }
+        
+        .events-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: var(--spacing-lg);
+        }
+        
+        .event-card-detail {
+            background-color: var(--color-white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s ease;
+        }
+        
+        .event-card-detail:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .event-header-detail {
+            background-color: var(--color-secondary);
+            color: var(--color-white);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .event-date-large {
+            text-align: center;
+        }
+        
+        .event-day {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1;
+            display: block;
+        }
+        
+        .event-month {
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+            display: block;
+        }
+        
+        .event-info-detail {
+            padding: 1.5rem;
+        }
+        
+        .event-category {
+            display: inline-block;
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .event-title-detail {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-secondary);
+        }
+        
+        .event-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--color-gray);
+            font-size: 0.875rem;
+        }
+        
+        .event-description-detail {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .event-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .recurring-events {
+            background-color: var(--color-light);
+            padding: var(--spacing-xl) 0;
+        }
+        
+        .recurring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: var(--spacing-lg);
+        }
+        
+        .recurring-card {
+            background-color: var(--color-white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .recurring-icon {
+            width: 60px;
+            height: 60px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+        
+        .recurring-icon svg {
+            width: 30px;
+            height: 30px;
+            color: var(--color-white);
+        }
+        
+        .recurring-title {
+            font-size: 1.25rem;
+            color: var(--color-secondary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .recurring-time {
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .event-archive {
+            padding: var(--spacing-xl) 0;
+        }
+        
+        .archive-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .archive-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--color-gray);
+            border-radius: var(--radius-md);
+            background-color: var(--color-white);
+            font-family: var(--font-body);
+            font-size: 0.875rem;
+            color: var(--color-secondary);
+            cursor: pointer;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-light);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: repeat(7, 1fr);
+            }
+            
+            .calendar-day {
+                min-height: 60px;
+                padding: 0.5rem;
+            }
+            
+            .day-number {
+                font-size: 0.875rem;
+            }
+            
+            .day-event {
+                font-size: 0.625rem;
+                padding: 0.125rem 0.25rem;
+            }
+            
+            .events-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .event-header-detail {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .event-actions {
+                flex-direction: column;
+            }
+            
+            .event-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-text">FAITH GENERALS</span>
+                <span class="logo-subtitle">CHURCH</span>
+            </a>
+            
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="sermons.html" class="nav-link">Sermons</a>
+                <a href="events.html" class="nav-link active">Events</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <a href="admin/login.html" class="nav-link admin-link">Admin</a>
+            </div>
+            
+            <div class="nav-cta">
+                <a href="#" class="btn btn-primary watch-live">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8z"/>
+                    </svg>
+                    Watch Live
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <h1 class="page-title">Church Events</h1>
+            <p class="page-subtitle">Join us for worship, fellowship, and community events</p>
+        </div>
+    </header>
+
+    <!-- Events Calendar -->
+    <section class="events-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Events Calendar</h2>
+                <p class="section-subtitle">Browse upcoming events by month</p>
+            </div>
+            
+            <div class="calendar-view">
+                <div class="calendar-header">
+                    <div class="calendar-nav">
+                        <button class="calendar-nav-btn" id="prev-month">
+                            <svg viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6l6 6l1.41-1.41z"/>
+                            </svg>
+                        </button>
+                        <div class="current-month" id="current-month">December 2024</div>
+                        <button class="calendar-nav-btn" id="next-month">
+                            <svg viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6l-1.41-1.41z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="btn btn-secondary" id="today-btn">Today</button>
+                </div>
+                
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- Calendar will be generated by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="section-header">
+                <h2 class="section-title">Upcoming Events</h2>
+                <p class="section-subtitle">Detailed view of our upcoming gatherings</p>
+            </div>
+            
+            <div class="events-list" id="events-list">
+                <!-- Events will be loaded from Firebase -->
+                <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
+                    <div class="loading-spinner"></div>
+                    <p>Loading events...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recurring Events -->
+    <section class="recurring-events">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Weekly Gatherings</h2>
+                <p class="section-subtitle">Our regular services and meetings</p>
+            </div>
+            <div class="recurring-grid">
+                <div class="recurring-card">
+                    <div class="recurring-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5l1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <h3 class="recurring-title">Sunday Worship</h3>
+                    <div class="recurring-time">9:00 AM & 11:00 AM</div>
+                    <p>Join us for powerful worship and biblical teaching in our main sanctuary.</p>
+                </div>
+                
+                <div class="recurring-card">
+                    <div class="recurring-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05c1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                        </svg>
+                    </div>
+                    <h3 class="recurring-title">Small Groups</h3>
+                    <div class="recurring-time">Various Times</div>
+                    <p>Connect in smaller groups for Bible study, prayer, and fellowship.</p>
+                </div>
+                
+                <div class="recurring-card">
+                    <div class="recurring-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </div>
+                    <h3 class="recurring-title">Youth Ministry</h3>
+                    <div class="recurring-time">Friday 7:00 PM</div>
+                    <p>Dynamic youth gatherings for middle and high school students.</p>
+                </div>
+                
+                <div class="recurring-card">
+                    <div class="recurring-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74c0-3.86-3.14-7-7-7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="recurring-title">Prayer Meeting</h3>
+                    <div class="recurring-time">Wednesday 7:00 PM</div>
+                    <p>Corporate prayer gathering for spiritual breakthrough and healing.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Event Archive -->
+    <section class="event-archive">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Past Events</h2>
+                <p class="section-subtitle">Browse photos and recaps from previous events</p>
+            </div>
+            
+            <div class="archive-filters">
+                <select class="archive-select" id="year-select">
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                </select>
+                <select class="archive-select" id="category-select">
+                    <option value="all">All Categories</option>
+                    <option value="worship">Worship Services</option>
+                    <option value="conference">Conferences</option>
+                    <option value="outreach">Outreach Events</option>
+                    <option value="fellowship">Fellowship</option>
+                </select>
+                <button class="btn btn-secondary" id="load-archive">Load Events</button>
+            </div>
+            
+            <div class="events-list" id="archive-list">
+                <!-- Archive events will be loaded here -->
+                <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
+                    <p>Select filters and click "Load Events" to view past events</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="logo footer-logo">
+                        <span class="logo-text">FAITH GENERALS</span>
+                        <span class="logo-subtitle">CHURCH</span>
+                    </a>
+                    <p class="footer-description">A community of faith where lives are transformed through the power of God's Word and the Holy Spirit.</p>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="sermons.html">Sermons</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Service Times</h3>
+                    <ul class="service-times">
+                        <li>
+                            <span class="service-day">Sunday Worship</span>
+                            <span class="service-time">9:00 AM & 11:00 AM</span>
+                        </li>
+                        <li>
+                            <span class="service-day">Wednesday Bible Study</span>
+                            <span class="service-time">7:00 PM</span>
+                        </li>
+                        <li>
+                            <span class="service-day">Friday Prayer</span>
+                            <span class="service-time">6:30 PM</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Contact Info</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                            <span>123 Faith Street, City, State 12345</span>
+                        </div>
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24c1.12.37 2.33.57 3.57.57c.55 0 1 .45 1 1V20c0 .55-.45 1-1 1c-9.39 0-17-7.61-17-17c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1c0 1.25.2 2.45.57 3.57c.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                            <span>(555) 123-4567</span>
+                        </div>
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                            </svg>
+                            <span>info@faithgenerals.org</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; <span id="current-year"></span> Faith Generals Church. All rights reserved.</p>
+                <div class="footer-social">
+                    <a href="#" aria-label="Facebook">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+                        </svg>
+                    </a>
+                    <a href="#" aria-label="YouTube">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19.67 8.12c-.44-.18-2.76-.26-5.67-.26c-2.9 0-5.23.08-5.67.26c-1.21.5-1.33 1.88-1.33 3.88s.12 3.38 1.33 3.88c.44.18 2.76.26 5.67.26c2.9 0 5.23-.08 5.67-.26c1.21-.5 1.33-1.88 1.33-3.88s-.12-3.38-1.33-3.88zm-8.5 6.05V9.83l3.58 2.17l-3.58 2.17z"/>
+                        </svg>
+                    </a>
+                    <a href="#" aria-label="Instagram">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/firebase.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Events page specific functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Calendar functionality
+            let currentDate = new Date();
+            
+            function renderCalendar(date) {
+                const calendarGrid = document.getElementById('calendar-grid');
+                const currentMonthEl = document.getElementById('current-month');
+                
+                // Clear existing calendar
+                calendarGrid.innerHTML = '';
+                
+                // Set month header
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'];
+                currentMonthEl.textContent = `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+                
+                // Add day headers
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                dayNames.forEach(day => {
+                    const dayHeader = document.createElement('div');
+                    dayHeader.className = 'calendar-day-header';
+                    dayHeader.textContent = day;
+                    calendarGrid.appendChild(dayHeader);
+                });
+                
+                // Get first day of month
+                const firstDay = new Date(date.getFullYear(), date.getMonth(), 1);
+                // Get last day of month
+                const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+                
+                // Calculate starting day (0 = Sunday, 1 = Monday, etc.)
+                const startDay = firstDay.getDay();
+                
+                // Add empty cells for days before the first day of month
+                for (let i = 0; i < startDay; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'calendar-day empty';
+                    calendarGrid.appendChild(emptyDay);
+                }
+                
+                // Add days of the month
+                for (let day = 1; day <= lastDay.getDate(); day++) {
+                    const dayCell = document.createElement('div');
+                    dayCell.className = 'calendar-day';
+                    
+                    const dayNumber = document.createElement('div');
+                    dayNumber.className = 'day-number';
+                    dayNumber.textContent = day;
+                    dayCell.appendChild(dayNumber);
+                    
+                    // Add sample events (in real app, these would come from Firebase)
+                    if (day % 7 === 0) {
+                        const event = document.createElement('div');
+                        event.className = 'day-event';
+                        event.textContent = 'Worship Service';
+                        event.addEventListener('click', () => {
+                            alert(`Events for ${monthNames[date.getMonth()]} ${day}, ${date.getFullYear()}`);
+                        });
+                        dayCell.appendChild(event);
+                    }
+                    
+                    if (day % 10 === 0) {
+                        const event = document.createElement('div');
+                        event.className = 'day-event';
+                        event.textContent = 'Bible Study';
+                        event.style.backgroundColor = 'var(--color-primary-dark)';
+                        event.addEventListener('click', () => {
+                            alert(`Events for ${monthNames[date.getMonth()]} ${day}, ${date.getFullYear()}`);
+                        });
+                        dayCell.appendChild(event);
+                    }
+                    
+                    calendarGrid.appendChild(dayCell);
+                }
+            }
+            
+            // Initialize calendar
+            renderCalendar(currentDate);
+            
+            // Calendar navigation
+            document.getElementById('prev-month').addEventListener('click', function() {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar(currentDate);
+            });
+            
+            document.getElementById('next-month').addEventListener('click', function() {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar(currentDate);
+            });
+            
+            document.getElementById('today-btn').addEventListener('click', function() {
+                currentDate = new Date();
+                renderCalendar(currentDate);
+            });
+            
+            // Event RSVP functionality
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-rsvp')) {
+                    e.preventDefault();
+                    const eventTitle = e.target.closest('.event-card-detail').querySelector('.event-title-detail').textContent;
+                    alert(`RSVP for: ${eventTitle}\n\nRSVP form would open here. Integration with form service required.`);
+                }
+            });
+            
+            // Archive loading
+            document.getElementById('load-archive').addEventListener('click', function() {
+                const year = document.getElementById('year-select').value;
+                const category = document.getElementById('category-select').value;
+                
+                // Show loading state
+                const archiveList = document.getElementById('archive-list');
+                archiveList.innerHTML = `
+                    <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
+                        <div class="loading-spinner" style="margin: 0 auto 1rem;"></div>
+                        <p>Loading past events for ${year}...</p>
+                    </div>
+                `;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    archiveList.innerHTML = `
+                        <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
+                            <h3>No past events found for ${year}</h3>
+                            <p>Check back later for archived events or contact us for information.</p>
+                        </div>
+                    `;
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

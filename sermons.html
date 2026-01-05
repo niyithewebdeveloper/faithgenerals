@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sermons | Faith Generals Church</title>
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Firebase CDN -->
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js"></script>
+    
+    <style>
+        .page-header {
+            padding-top: 140px;
+            padding-bottom: var(--spacing-lg);
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-dark-gray) 100%);
+            color: var(--color-white);
+            text-align: center;
+        }
+        
+        .page-title {
+            font-size: 3rem;
+            color: var(--color-white);
+            margin-bottom: 1rem;
+        }
+        
+        .page-subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .sermons-section {
+            padding: var(--spacing-xl) 0;
+        }
+        
+        .sermons-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid var(--color-gray);
+            border-radius: var(--radius-md);
+            background: none;
+            color: var(--color-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .filter-btn:hover,
+        .filter-btn.active {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            border-color: var(--color-primary);
+        }
+        
+        .sermons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .sermon-card-compact {
+            background-color: var(--color-white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: transform 0.3s ease;
+        }
+        
+        .sermon-card-compact:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .sermon-thumbnail {
+            height: 200px;
+            background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-dark-gray) 100%);
+            position: relative;
+        }
+        
+        .play-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .play-btn:hover {
+            background-color: var(--color-white);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .play-btn svg {
+            width: 24px;
+            height: 24px;
+            color: var(--color-primary);
+        }
+        
+        .sermon-info {
+            padding: 1.5rem;
+        }
+        
+        .sermon-series {
+            display: inline-block;
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+        
+        .sermon-title-compact {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-secondary);
+        }
+        
+        .sermon-date {
+            color: var(--color-gray);
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .sermon-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--color-gray);
+            font-size: 0.875rem;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 3rem;
+        }
+        
+        .page-btn {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--color-gray);
+            border-radius: var(--radius-md);
+            background: none;
+            color: var(--color-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover,
+        .page-btn.active {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            border-color: var(--color-primary);
+        }
+        
+        .series-section {
+            background-color: var(--color-light);
+            padding: var(--spacing-xl) 0;
+        }
+        
+        .series-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: var(--spacing-lg);
+        }
+        
+        .series-card {
+            background-color: var(--color-white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        
+        .series-image {
+            height: 150px;
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-white);
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .series-content {
+            padding: 1.5rem;
+        }
+        
+        .series-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-secondary);
+        }
+        
+        .series-count {
+            color: var(--color-primary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        
+        .subscribe-section {
+            background-color: var(--color-secondary);
+            color: var(--color-white);
+            padding: var(--spacing-lg) 0;
+        }
+        
+        .subscribe-content {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .subscribe-form {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .subscribe-input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--color-primary);
+            border-radius: var(--radius-md);
+            background: none;
+            color: var(--color-white);
+            font-family: var(--font-body);
+        }
+        
+        .subscribe-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        @media (max-width: 768px) {
+            .sermons-filters {
+                justify-content: center;
+            }
+            
+            .subscribe-form {
+                flex-direction: column;
+            }
+            
+            .subscribe-input {
+                min-width: 100%;
+            }
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--color-light);
+            border-top-color: var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-text">FAITH GENERALS</span>
+                <span class="logo-subtitle">CHURCH</span>
+            </a>
+            
+            <button class="menu-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="sermons.html" class="nav-link active">Sermons</a>
+                <a href="events.html" class="nav-link">Events</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <a href="admin/login.html" class="nav-link admin-link">Admin</a>
+            </div>
+            
+            <div class="nav-cta">
+                <a href="#" class="btn btn-primary watch-live">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <path fill="currentColor" d="M10 16.5l6-4.5-6-4.5v9zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8z"/>
+                    </svg>
+                    Watch Live
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <div class="container">
+            <h1 class="page-title">Sermons & Teachings</h1>
+            <p class="page-subtitle">Biblical messages for spiritual growth and transformation</p>
+        </div>
+    </header>
+
+    <!-- Sermons Section -->
+    <section class="sermons-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Recent Messages</h2>
+                <p class="section-subtitle">Explore our latest sermons and teachings</p>
+            </div>
+            
+            <div class="sermons-filters">
+                <button class="filter-btn active" data-filter="all">All Sermons</button>
+                <button class="filter-btn" data-filter="series">By Series</button>
+                <button class="filter-btn" data-filter="speaker">By Speaker</button>
+                <button class="filter-btn" data-filter="topic">By Topic</button>
+                <button class="filter-btn" data-filter="recent">Most Recent</button>
+            </div>
+            
+            <div class="sermons-grid" id="sermons-container">
+                <!-- Sermons will be loaded from Firebase -->
+                <div style="text-align: center; padding: 3rem; grid-column: 1 / -1;">
+                    <div class="loading-spinner"></div>
+                    <p>Loading sermons...</p>
+                </div>
+            </div>
+            
+            <div class="pagination">
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">4</button>
+                <button class="page-btn">→</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sermon Series -->
+    <section class="series-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Sermon Series</h2>
+                <p class="section-subtitle">Explore messages by series and topics</p>
+            </div>
+            <div class="series-grid">
+                <div class="series-card">
+                    <div class="series-image">Kingdom Living</div>
+                    <div class="series-content">
+                        <h3 class="series-title">Kingdom Living</h3>
+                        <div class="series-count">8 Messages</div>
+                        <p>Understanding God's kingdom principles for daily life and spiritual growth.</p>
+                        <button class="btn btn-primary" style="margin-top: 1rem;">Explore Series</button>
+                    </div>
+                </div>
+                
+                <div class="series-card">
+                    <div class="series-image">Faith Heroes</div>
+                    <div class="series-content">
+                        <h3 class="series-title">Faith Heroes</h3>
+                        <div class="series-count">12 Messages</div>
+                        <p>Lessons from biblical heroes who walked by faith and changed their world.</p>
+                        <button class="btn btn-primary" style="margin-top: 1rem;">Explore Series</button>
+                    </div>
+                </div>
+                
+                <div class="series-card">
+                    <div class="series-image">Prayer Power</div>
+                    <div class="series-content">
+                        <h3 class="series-title">Prayer Power</h3>
+                        <div class="series-count">6 Messages</div>
+                        <p>Unlocking the transformative power of prayer in your life and community.</p>
+                        <button class="btn btn-primary" style="margin-top: 1rem;">Explore Series</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Subscribe Section -->
+    <section class="subscribe-section">
+        <div class="container">
+            <div class="subscribe-content">
+                <h2 class="section-title" style="color: var(--color-white);">Never Miss a Message</h2>
+                <p>Subscribe to get weekly sermon notifications and spiritual insights delivered to your inbox.</p>
+                <form class="subscribe-form">
+                    <input type="email" class="subscribe-input" placeholder="Enter your email address" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="index.html" class="logo footer-logo">
+                        <span class="logo-text">FAITH GENERALS</span>
+                        <span class="logo-subtitle">CHURCH</span>
+                    </a>
+                    <p class="footer-description">A community of faith where lives are transformed through the power of God's Word and the Holy Spirit.</p>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="sermons.html">Sermons</a></li>
+                        <li><a href="events.html">Events</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Service Times</h3>
+                    <ul class="service-times">
+                        <li>
+                            <span class="service-day">Sunday Worship</span>
+                            <span class="service-time">9:00 AM & 11:00 AM</span>
+                        </li>
+                        <li>
+                            <span class="service-day">Wednesday Bible Study</span>
+                            <span class="service-time">7:00 PM</span>
+                        </li>
+                        <li>
+                            <span class="service-day">Friday Prayer</span>
+                            <span class="service-time">6:30 PM</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3 class="footer-title">Contact Info</h3>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5s-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                            <span>123 Faith Street, City, State 12345</span>
+                        </div>
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24c1.12.37 2.33.57 3.57.57c.55 0 1 .45 1 1V20c0 .55-.45 1-1 1c-9.39 0-17-7.61-17-17c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1c0 1.25.2 2.45.57 3.57c.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                            <span>(555) 123-4567</span>
+                        </div>
+                        <div class="contact-item">
+                            <svg class="icon" viewBox="0 0 24 24">
+                                <path fill="currentColor" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                            </svg>
+                            <span>info@faithgenerals.org</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; <span id="current-year"></span> Faith Generals Church. All rights reserved.</p>
+                <div class="footer-social">
+                    <a href="#" aria-label="Facebook">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/>
+                        </svg>
+                    </a>
+                    <a href="#" aria-label="YouTube">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M19.67 8.12c-.44-.18-2.76-.26-5.67-.26c-2.9 0-5.23.08-5.67.26c-1.21.5-1.33 1.88-1.33 3.88s.12 3.38 1.33 3.88c.44.18 2.76.26 5.67.26c2.9 0 5.23-.08 5.67-.26c1.21-.5 1.33-1.88 1.33-3.88s-.12-3.38-1.33-3.88zm-8.5 6.05V9.83l3.58 2.17l-3.58 2.17z"/>
+                        </svg>
+                    </a>
+                    <a href="#" aria-label="Instagram">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path fill="currentColor" d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8A1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5a5 5 0 0 1-5 5a5 5 0 0 1-5-5a5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3a3 3 0 0 0 3 3a3 3 0 0 0 3-3a3 3 0 0 0-3-3z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/firebase.js"></script>
+    <script src="js/sermons.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
